@@ -160,15 +160,6 @@ export default function HomePage() {
 
         {/* Main hero card */}
         <div className="hero-card">
-          {/* Floating avatar */}
-          <div className="hero-avatar-floating">
-            <img
-              src="/avatar/me1.jpg"
-              alt="Bhakthi Salimath"
-              className="hero-avatar-floating-img"
-            />
-          </div>
-
           {/* Greeting */}
           <header className="hero-header">
             <h1 className="hero-title">
