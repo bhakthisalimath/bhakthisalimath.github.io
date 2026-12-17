@@ -1,479 +1,131 @@
-"use client";
+import Link from "next/link";
+import Nav from "@/components/site/Nav";
+import HeroWall from "@/components/site/HeroWall";
+import Timeline from "@/components/site/Timeline";
+import AutoVideo from "@/components/site/AutoVideo";
+import { Thumb, eventLine, ytLoopSrc } from "@/components/site/Thumb";
+import { entries, hackathons, years, findEntry, UPCOMING, UPCOMING_YEAR, CURRENT_YEAR, type Entry } from "@/data/catalog";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import ProjectCard from "@/components/ProjectCard";
-import { projects, type Project } from "@/data/projects";
-import { homeCopy } from "@/data/home";
-import projectGalleriesAuto from "@/data/projectGalleries.auto.json";
+const WALL = [
+  "bitesavr-grocery-price-comparison",
+  "clueless-ai-wardrobe-platform",
+  "Inkball-Physics-Engine",
+  "Byte_Love",
+  "Spayce",
+  "minesweeper-java-processing",
+  "trivianet-distributed-trivia-platform",
+  "Holiday-booking-system",
+  "stdchip-architecture-simulator",
+];
 
-const EMAIL_ADDRESS = "bhakthisalimath@gmail.com";
-const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL_ADDRESS)}`;
-
-export default function HomePage() {
-  const router = useRouter();
-  const [emailMenuOpen, setEmailMenuOpen] = useState(false);
-  const [emailCopied, setEmailCopied] = useState(false);
-  const emailMenuRef = useRef<HTMLDivElement>(null);
-  const githubGridRef = useRef<HTMLDivElement>(null);
-  const [githubVisibleCount, setGithubVisibleCount] = useState(6);
-  const content = useMemo(
-    () => ({
-      hero: homeCopy.hero,
-      about: homeCopy.about,
-      education: homeCopy.education,
-      featuredProjects: homeCopy.featuredProjects,
-      linkedin: homeCopy.linkedin,
-      github: homeCopy.github,
-    }),
-    []
+function CardMedia({ e }: { e: Entry }) {
+  return (
+    <div className="shot">
+      <span className="media">
+        <Thumb e={e} alt={e.poster?.alt ?? ""} />
+        {e.video ? (
+          <AutoVideo src={e.video} poster={e.poster?.src} label={`${e.repo} demo`} />
+        ) : e.youtube ? (
+          <iframe src={ytLoopSrc(e.youtube)} title={`${e.repo} demo`} loading="lazy" tabIndex={-1} aria-hidden="true" allow="autoplay; encrypted-media" />
+        ) : null}
+        {(e.video || e.youtube) && <span className="live" aria-hidden="true">● DEMO</span>}
+      </span>
+    </div>
   );
+}
 
-  const githubRepos = useMemo(
-    () => projects.filter((p) => !!p.link && p.link.includes("github.com")),
-    []
-  );
-
-  const galleries = projectGalleriesAuto as Record<string, string[]>;
-
-  const featuredProjects = useMemo(() => {
-    return homeCopy.featuredProjects.projectIds
-      .map((id) => projects.find((p) => p.id === id))
-      .filter((p): p is Project => p != null);
-  }, []);
-
-  const scrollToAbout = useCallback(() => {
-    document.getElementById("home-projects")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  }, []);
-
-  const scrollToProjects = useCallback(() => {
-    document.getElementById("home-projects")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  }, []);
-
-  const openGmail = useCallback(() => {
-    window.open(GMAIL_COMPOSE_URL, "_blank", "noopener,noreferrer");
-    setEmailMenuOpen(false);
-  }, []);
-
-  const copyEmail = useCallback(() => {
-    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(EMAIL_ADDRESS).then(() => {
-        setEmailCopied(true);
-        setEmailMenuOpen(false);
-        setTimeout(() => setEmailCopied(false), 2000);
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        emailMenuRef.current &&
-        !emailMenuRef.current.contains(event.target as Node)
-      ) {
-        setEmailMenuOpen(false);
-      }
-    }
-    if (emailMenuOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      return () => document.removeEventListener("mousedown", handleClickOutside);
-    }
-  }, [emailMenuOpen]);
-
-  useEffect(() => {
-    const el = githubGridRef.current;
-    if (!el) return;
-
-    const MIN_CARD_PX = 260;
-    const GAP_PX = 18; // matches ~1.1rem gap in CSS
-    const ROWS = 2; // fixed "length" of the section
-
-    const update = () => {
-      const width = el.clientWidth || 0;
-      if (!width) return;
-
-      const columns = Math.max(
-        1,
-        Math.floor((width + GAP_PX) / (MIN_CARD_PX + GAP_PX))
-      );
-      setGithubVisibleCount(Math.min(githubRepos.length, columns * ROWS));
-    };
-
-    update();
-
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(update);
-      ro.observe(el);
-      window.addEventListener("resize", update);
-      return () => {
-        ro.disconnect();
-        window.removeEventListener("resize", update);
-      };
-    }
-
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, [githubRepos.length]);
-
-  useEffect(() => {
-    const elements = Array.from(
-      document.querySelectorAll<HTMLElement>(".reveal-on-scroll")
-    );
-
-    if (!("IntersectionObserver" in window)) {
-      elements.forEach((el) => el.classList.add("reveal-visible"));
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("reveal-visible");
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.2 }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+export default function Home() {
+  const wall = WALL.map(findEntry).filter((e): e is Entry => Boolean(e));
+  const [lead, ...rest] = hackathons;
+  const awards = hackathons.filter((e) => e.award).map((e) => `${e.event} ${e.award}`);
 
   return (
-    <div className="home-page">
-      <section className="hero-section reveal-visible">
-        {/* Background glows */}
-        <div className="hero-bg">
-          <div className="hero-bg-orb hero-bg-orb--left" />
-          <div className="hero-bg-orb hero-bg-orb--right" />
-          <div className="hero-bg-radial" />
-          <div className="hero-bg-fade" />
-        </div>
+    <>
+      <Nav current="/" />
+      <main id="content">
+        <header className="hero wrap">
+          <div className="floor" aria-hidden="true" />
+          <div className="intro">
+            <p className="kicker">SOFTWARE ENGINEER · SYDNEY</p>
+            <h1>Bhakthi<br />Salimath</h1>
+            <p className="lede">
+              I build computer vision, full-stack web and iOS apps, often in a weekend at a hackathon. Computer Science at
+              the University of Sydney, graduating Nov 2027.
+            </p>
+            <div className="ctas">
+              <Link href="#work" className="btn solid big">See my work</Link>
+              <Link href="/projects/" className="btn big">All {entries.length} projects</Link>
+            </div>
+            <p className="hint">Hover or Tab through the wall to preview a project.<br />Gold frames are hackathon builds.</p>
+          </div>
+          <div className="stage">
+            <HeroWall items={wall} featured="Spayce" />
+          </div>
+        </header>
 
-        {/* Main hero card */}
-        <div className="hero-card">
-          {/* Greeting */}
-          <header className="hero-header">
-            <h1 className="hero-title">
-              {content.hero.headline}{" "}
-              <span className="hero-wave">{content.hero.wave}</span>
-            </h1>
-          </header>
+        <section aria-label="Quick facts" className="wrap">
+          <div className="facts">
+            <div><p className="label">Studying</p><p>BAdvComp (CS), University of Sydney</p></div>
+            <div><p className="label">Graduating</p><p>Nov 2027</p></div>
+            <div><p className="label">Based in</p><p>Sydney, Australia</p></div>
+            <div><p className="label">Hackathons</p><p>{hackathons.length} builds{awards.length ? ` · ${awards.join(", ")}` : ""}</p></div>
+            <div><p className="label">Also</p><p>GDSC × ENGO challenge, 1st place</p></div>
+            <div style={{ flexDirection: "row", gap: 10 }}>
+              <Link href="#contact" className="btn amber">Contact</Link>
+            </div>
+          </div>
+        </section>
 
-          {/* Scannable snapshot — sentence + highlights (not form-like) */}
-          <div className="hero-snapshot">
-            <p className="hero-snapshot-title">{content.hero.snapshotTitle}</p>
-            <p className="hero-snapshot-lead">{content.hero.snapshotLead}</p>
-
-            <div className="hero-snapshot-cards" aria-label="Highlights">
-              {content.hero.snapshotCards.map((card) => (
-                <div key={card.title} className="hero-snapshot-card">
-                  <p className="hero-snapshot-card-title">{card.title}</p>
-                  <p className="hero-snapshot-card-body">{card.body}</p>
+        <section id="work" aria-labelledby="hk-h" className="wrap">
+          <div className="shead">
+            <h2 id="hk-h">Hackathons</h2>
+            <p className="sub">{hackathons.length} builds · {hackathons[hackathons.length - 1]?.year}–{lead?.year} · newest first</p>
+          </div>
+          <div className="hk-list">
+            {lead && (
+              <article className="feature">
+                <div className="body">
+                  <div>
+                    <div className="chips">
+                      {eventLine(lead) && <span className="chip ev">{eventLine(lead)}</span>}
+                      <span className="chip">{lead.period}</span>
+                    </div>
+                    <h3>{lead.repo}</h3>
+                    <p className="one">{lead.oneLine}</p>
+                    {lead.myPart && (
+                      <div className="mypart"><p className="label">My part</p><p>{lead.myPart}</p></div>
+                    )}
+                  </div>
+                  <div className="chips" style={{ gap: 10 }}>
+                    <Link href={lead.href} className="btn solid">Open project</Link>
+                    <a href={lead.github} className="btn" rel="noopener">GitHub ↗</a>
+                  </div>
                 </div>
+                <CardMedia e={lead} />
+              </article>
+            )}
+            <div className="cards3">
+              {rest.map((e) => (
+                <article className="card" key={e.id}>
+                  <CardMedia e={e} />
+                  <div className="body">
+                    <div className="chips">
+                      {eventLine(e) && <span className="chip ev">{eventLine(e)}</span>}
+                      <span className="chip">{e.period}</span>
+                    </div>
+                    <h3><Link href={e.href}>{e.repo}</Link></h3>
+                    <p className="one">{e.oneLine}</p>
+                    {e.myPart && <p className="part"><span className="label">My part </span>{e.myPart}</p>}
+                    <span className="more" aria-hidden="true">Open project →</span>
+                  </div>
+                </article>
               ))}
             </div>
-
-            <div className="hero-snapshot-chips" aria-label="Quick tags">
-              {content.hero.snapshotChips.map((chip) => {
-                const sepIndex = chip.indexOf(":");
-                const label =
-                  sepIndex === -1 ? chip : chip.slice(0, sepIndex).trim();
-                const value =
-                  sepIndex === -1 ? "" : chip.slice(sepIndex + 1).trim();
-
-                return (
-                  <span key={chip} className="hero-snapshot-chip">
-                    <span className="hero-snapshot-chip-label">{label}</span>
-                    {value ? (
-                      <span className="hero-snapshot-chip-value">{value}</span>
-                    ) : null}
-                  </span>
-                );
-              })}
-            </div>
-            <button
-              type="button"
-              className="section-cta hero-snapshot-cta"
-              onClick={scrollToProjects}
-            >
-              {content.about.cta}
-            </button>
           </div>
+        </section>
 
-          {/* Social links */}
-          <div id="contact" className="hero-socials">
-            <p className="hero-contact-blurb">{content.hero.contactBlurb}</p>
-            <div className="hero-socials-row" aria-label="Social links">
-              {content.hero.socials.map((item) => {
-                const isEmail = item.href.startsWith("mailto:");
-                if (isEmail) {
-                  return (
-                    <div
-                      key={item.label}
-                      ref={emailMenuRef}
-                      className="hero-email-wrap"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setEmailMenuOpen((open) => !open)}
-                        className="hero-social-pill"
-                        aria-label="Email options"
-                        aria-expanded={emailMenuOpen}
-                        aria-haspopup="true"
-                      >
-                        {item.icon && (
-                          <img
-                            src={item.icon}
-                            alt={item.label}
-                            className="hero-social-icon"
-                          />
-                        )}
-                        <span>{item.label}</span>
-                        <span className="hero-email-chevron" aria-hidden="true">
-                          {emailMenuOpen ? "▲" : "▼"}
-                        </span>
-                      </button>
-                      {emailMenuOpen && (
-                        <div
-                          className="hero-email-menu"
-                          role="menu"
-                          aria-label="Email options"
-                        >
-                          <a
-                            href={GMAIL_COMPOSE_URL}
-                            target="_blank"
-                            rel="noreferrer"
-                            role="menuitem"
-                            className="hero-email-menu-item"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              openGmail();
-                            }}
-                          >
-                            Open in Gmail
-                          </a>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            className="hero-email-menu-item"
-                            onClick={copyEmail}
-                          >
-                            {emailCopied ? "Copied!" : "Copy email address"}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                }
-                return (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hero-social-pill"
-                  >
-                    {item.icon && (
-                      <img
-                        src={item.icon}
-                        alt={item.label}
-                        className="hero-social-icon"
-                      />
-                    )}
-                    <span>{item.label}</span>
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Scroll arrow */}
-        <button
-          type="button"
-          className="hero-scroll-button"
-          onClick={scrollToAbout}
-          aria-label={content.hero.arrowLabel}
-        >
-          <span className="hero-scroll-icon">↓</span>
-        </button>
-      </section>
-
-      <section
-        id="home-projects"
-        className="home-section home-section--projects reveal-on-scroll"
-      >
-        <header className="home-section-header">
-          <div className="home-section-header-row">
-            <h2 className="home-section-title">
-              {content.featuredProjects.title}
-            </h2>
-            <a
-              href="/projects"
-              className="home-section-link home-section-link--primary"
-            >
-              {content.featuredProjects.cta} →
-            </a>
-          </div>
-          <p className="home-section-subtitle">
-            {content.featuredProjects.subtitle}
-          </p>
-        </header>
-
-        <div className="home-projects-grid">
-          {featuredProjects.map((project) => (
-            <button
-              key={project.id}
-              type="button"
-              className="reveal-on-scroll home-project-card"
-              onClick={() =>
-                router.push(
-                  `/projects?expanded=1&view=scatter&selected=${project.id}`
-                )
-              }
-              aria-label={`Open ${project.name} in Projects (expanded view)`}
-            >
-              <ProjectCard
-                project={project}
-                linkLabel="View on GitHub →"
-                compact
-                hideLink
-                thumbnailSrc={galleries[project.id]?.[0] ?? null}
-              />
-            </button>
-          ))}
-        </div>
-
-      </section>
-
-      <section
-        id="linkedin"
-        className="home-section home-section--linkedin reveal-on-scroll"
-      >
-        <header className="home-section-header">
-          <h2 className="home-section-title">{content.linkedin.title}</h2>
-          <p className="home-section-subtitle">
-            {content.linkedin.subtitle}
-          </p>
-        </header>
-
-        <div className="linkedin-embeds">
-          {content.linkedin.posts.map((post) => {
-            const embedSrc = post.href.replace(
-              "https://www.linkedin.com/feed/update/",
-              "https://www.linkedin.com/embed/feed/update/"
-            );
-            return (
-              <div key={post.href} className="linkedin-embed">
-                <iframe
-                  src={`${embedSrc}?collapsed=1`}
-                  height="628"
-                  width="100%"
-                  frameBorder="0"
-                  allowFullScreen
-                  title={post.title}
-                />
-              </div>
-            );
-          })}
-        </div>
-        <div className="home-section-footer">
-          <a
-            href="https://www.linkedin.com/in/bhakthisalimath/"
-            target="_blank"
-            rel="noreferrer"
-            className="home-section-link"
-          >
-            View my profile →
-          </a>
-        </div>
-      </section>
-
-      <section
-        id="education"
-        className="home-section home-section--education reveal-on-scroll"
-      >
-        <header className="home-section-header">
-          <h2 className="home-section-title">{content.education.title}</h2>
-          <p className="home-section-subtitle">{content.education.subtitle}</p>
-        </header>
-
-        <div className="education-timeline">
-          {content.education.items.map((item, index) => (
-            <div
-              key={item.school}
-              className="education-timeline-item reveal-on-scroll"
-            >
-              <div className="education-timeline-marker">
-                <span className="education-dot" />
-                {index !== content.education.items.length - 1 && (
-                  <span className="education-line" />
-                )}
-              </div>
-              <div className="education-timeline-card">
-                <div className="education-card-top">
-                  <div>
-                    <p className="education-card-degree">{item.degree}</p>
-                    <p className="education-card-school">{item.school}</p>
-                  </div>
-                  <span className="info-card-pill">{item.period}</span>
-                </div>
-                <p className="education-card-body">{item.details}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section
-        id="github"
-        className="home-section home-section--github reveal-on-scroll"
-      >
-        <header className="home-section-header">
-          <h2 className="home-section-title">{content.github.title}</h2>
-          <p className="home-section-subtitle">{content.github.subtitle}</p>
-        </header>
-
-        <div ref={githubGridRef} className="github-repos">
-          {githubRepos.slice(0, githubVisibleCount).map((project) => (
-              <a
-                key={project.id}
-                href={project.link}
-                target="_blank"
-                rel="noreferrer"
-                className="github-repo-card"
-                aria-label={`Open ${project.name} on GitHub`}
-              >
-                <div className="github-repo-top">
-                  <span className="github-repo-name">{project.name}</span>
-                  <span className="github-repo-pill">Repo</span>
-                </div>
-                <p className="github-repo-desc">{project.shortDescription}</p>
-                <span className="github-repo-link">View repository →</span>
-              </a>
-            ))}
-        </div>
-
-        <div className="home-section-footer">
-          <a
-            href="https://github.com/bhakthisalimath"
-            target="_blank"
-            rel="noreferrer"
-            className="home-section-link"
-          >
-            {content.github.cta} →
-          </a>
-        </div>
-      </section>
-    </div>
+        <Timeline years={years} upcoming={UPCOMING} upcomingYear={UPCOMING_YEAR} currentYear={CURRENT_YEAR} total={entries.length} />
+      </main>
+    </>
   );
 }
