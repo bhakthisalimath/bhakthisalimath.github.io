@@ -15,7 +15,7 @@ export const aboutCopy: {
   factsTitle: "Quick facts",
   facts: [
     "Location: Sydney, Australia",
-    "Degree: Bachelor of Advanced Computing (2026 expected)",
+    "Degree: Bachelor of Advanced Computing (graduating Nov 2027)",
     "Interests: Photography, hiking, fitness, reading, singing",
   ],
 };
