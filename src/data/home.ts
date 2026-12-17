@@ -68,7 +68,7 @@ export const homeCopy: {
       },
       {
         title: "Hackathons",
-        body: "WiT Hackathon 2nd Place (BiteSavr) · SYNCS Hackahon 2025 (Clueless) · GDSC×ENGO Hackathon 1st Place",
+        body: "WiT Hackathon 2nd Place (BiteSavr) · SYNCS Hack 2025 (Clueless) · GDSC×ENGO Hackathon 1st Place",
       },
     ],
     snapshotChips: [

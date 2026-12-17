@@ -1,47 +1,31 @@
-// app/layout.tsx
 import "@/styles/globals.css";
-import type { Metadata } from "next";
-import Script from "next/script";
-import Navbar from "@/components/Navbar";
-import { Providers } from "./providers";
-import FluidCursor from "@/components/FluidCursor";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import Footer from "@/components/site/Footer";
+import { SITE_URL } from "@/data/catalog";
+
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Bhakthi Salimath | Portfolio",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Bhakthi Salimath · Software engineer", template: "%s · Bhakthi Salimath" },
   description:
-    "This is the personal portfolio of Bhakthi Salimath, an Advanced Computing student at the University of Sydney majoring in Computer Science.",
+    "Portfolio of Bhakthi Salimath, a Computer Science student at the University of Sydney who builds computer vision, full-stack web and iOS apps, often at hackathons.",
+  openGraph: { type: "website", siteName: "Bhakthi Salimath", locale: "en_AU", url: "/", images: [{ url: "/og/site.png", width: 1200, height: 630, alt: "Bhakthi Salimath, software engineer" }] },
+  twitter: { card: "summary_large_image", images: ["/og/site.png"] },
+  alternates: { canonical: "/" },
 };
 
-const themeScript = `
-(function() {
-  var k = 'portfolio-theme';
-  var t = localStorage.getItem(k);
-  if (t === 'light' || t === 'dark') {
-    document.documentElement.setAttribute('data-theme', t);
-  } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-    document.documentElement.setAttribute('data-theme', 'light');
-  } else {
-    document.documentElement.setAttribute('data-theme', 'dark');
-  }
-})();
-`;
+export const viewport: Viewport = { themeColor: "#0d0f12", colorScheme: "dark" };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning data-theme="dark">
-      <body className="antialiased">
-        <Script id="theme-init" strategy="beforeInteractive">
-          {themeScript}
-        </Script>
-        <Providers>
-          <FluidCursor />
-          <Navbar />
-          <main className="main-layout">{children}</main>
-        </Providers>
+    <html lang="en-AU" className={`${geist.variable} ${geistMono.variable}`}>
+      <body>
+        <a className="skip" href="#content">Skip to content</a>
+        {children}
+        <Footer />
       </body>
     </html>
   );

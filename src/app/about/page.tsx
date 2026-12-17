@@ -1,72 +1,46 @@
-"use client";
-
-import Link from "next/link";
-import { useEffect } from "react";
+import type { Metadata } from "next";
+import Nav from "@/components/site/Nav";
 import { aboutCopy } from "@/data/about";
+import { homeCopy } from "@/data/home";
+
+export const metadata: Metadata = {
+  title: "About",
+  description: "About Bhakthi Salimath: Computer Science at the University of Sydney, based in Sydney.",
+  alternates: { canonical: "/about/" },
+};
 
 export default function AboutPage() {
-  const copy = aboutCopy;
-
-  useEffect(() => {
-    const elements = Array.from(
-      document.querySelectorAll<HTMLElement>(".reveal-on-scroll")
-    );
-    if (!("IntersectionObserver" in window)) {
-      elements.forEach((el) => el.classList.add("reveal-visible"));
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("reveal-visible");
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
+  const edu = homeCopy.education.items;
+  const posts = homeCopy.linkedin.posts;
   return (
-    <div className="about-page">
-      <section className="home-section home-section--paired reveal-on-scroll">
-        <header className="home-section-header">
-          <h1 className="home-section-title">{copy.title}</h1>
-          <p className="home-section-subtitle">{copy.subtitle}</p>
-        </header>
-
-        <div className="about-card reveal-on-scroll">
-          <div className="about-card-head">
-            <span className="section-kicker">{copy.title}</span>
-            <h2 className="about-card-title">Bhakthi Salimath 👋</h2>
-          </div>
-
-          <div className="about-text">
-            {copy.intro.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-
-          <h3 className="about-facts-heading">{copy.factsTitle}</h3>
-          <ul className="about-facts">
-            {copy.facts.map((fact) => (
-              <li key={fact}>{fact}</li>
-            ))}
-          </ul>
-
-          <div className="about-page-cta">
-            <Link href="/" className="section-cta">
-              Back to home
-            </Link>
-            <Link href="/projects" className="section-cta">
-              View projects
-            </Link>
-          </div>
+    <>
+      <Nav current="/about/" />
+      <main id="content" className="wrap about">
+        <div className="intro">
+          <h1>About me</h1>
+          {aboutCopy.intro.map((p) => <p key={p}>{p}</p>)}
         </div>
-      </section>
-    </div>
+        <aside>
+          <div className="box">
+            <p className="label">Quick facts</p>
+            <ul>{aboutCopy.facts.map((f) => <li key={f}>{f}</li>)}</ul>
+          </div>
+          <div className="box">
+            <p className="label">Education</p>
+            {edu.map((e) => (
+              <div className="edu" key={e.school}>
+                <b>{e.school}</b>
+                <span>{e.degree}</span>
+                <span className="mono" style={{ fontSize: 13, color: "var(--mute)" }}>{e.period}</span>
+              </div>
+            ))}
+          </div>
+          <div className="box">
+            <p className="label">On LinkedIn</p>
+            <ul>{posts.map((p) => <li key={p.href}><a href={p.href} rel="noopener">{p.title} ↗</a></li>)}</ul>
+          </div>
+        </aside>
+      </main>
+    </>
   );
 }
