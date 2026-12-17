@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-export type SwItem = { repo: string; href: string; year: number; hackathon: boolean; oneLine: string; meta: string; img?: string; contain?: boolean; tag: string };
+export type SwItem = { repo: string; name: string; href: string; year: number; hackathon: boolean; oneLine: string; meta: string; img?: string; contain?: boolean; tag: string };
 
 /**
  * Floating "All projects" panel on every project page.
@@ -77,7 +77,7 @@ export default function ProjectSwitcher({ items, current, sections }: { items: S
                       onFocus={() => setPv(x.repo)}
                     >
                       <span className="dot" aria-hidden="true" />
-                      <span>{x.repo}</span>
+                      <span>{x.name}</span>
                     </Link>
                   </li>
                 ))}
@@ -94,11 +94,11 @@ export default function ProjectSwitcher({ items, current, sections }: { items: S
               <span className="term">$ {p.tag}</span>
             )}
           </div>
-          <b>{p.repo}</b>
+          <b>{p.name}</b>
           <p className="meta">{p.meta}</p>
           <p className="one">{p.oneLine}</p>
           {p.repo !== current ? (
-            <Link href={p.href} className="btn solid open">Open {p.repo.length > 22 ? "project" : p.repo} →</Link>
+            <Link href={p.href} className="btn solid open">Open {p.name.length > 24 ? "project" : p.name} →</Link>
           ) : (
             <p className="meta open">You are here</p>
           )}

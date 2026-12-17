@@ -1,9 +1,9 @@
 /**
  * The site's project catalogue.
  *
- * The exact GitHub repository name (read from each project's `link` in projects.ts)
- * is the project's name everywhere on the site and its URL: /projects/<repo-name>/.
- * Rename a repo on GitHub, update its `link`, and the page, title and share card follow.
+ * Each project's URL is its exact GitHub repository name (read from `link` in projects.ts):
+ * /projects/<repo-name>/. The title shown on the site is the readable `name` from
+ * projects.ts, cut at " — " and without a trailing "(…)" (e.g. "Tactical Tank Game").
  *
  * Add things here, not in components:
  *   - EXTRA: one line, event, my part, lesson, videos, screenshots and photos per project.
@@ -142,6 +142,8 @@ export const UPCOMING_YEAR = 2027;
 export type Entry = {
   id: string;
   repo: string;
+  /** Readable title shown everywhere on the site. */
+  name: string;
   href: string;
   year: number;
   sortKey: number;
@@ -196,6 +198,11 @@ function eventLink(p: Project) {
   return { label, href: url };
 }
 
+/** "Checkers (Draughts) — Java & Processing" → "Checkers". */
+function displayName(full: string): string {
+  return full.split(" — ")[0].replace(/\s*\([^)]*\)\s*$/, "").trim();
+}
+
 function build(p: Project): Entry {
   const x = EXTRA[p.id] ?? {};
   const repo = repoName(p);
@@ -205,6 +212,7 @@ function build(p: Project): Entry {
   return {
     id: p.id,
     repo,
+    name: displayName(p.name),
     href: `/projects/${repo}/`,
     year,
     sortKey: key,

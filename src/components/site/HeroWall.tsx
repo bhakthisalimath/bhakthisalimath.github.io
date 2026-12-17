@@ -37,11 +37,11 @@ export default function HeroWall({ items, featured }: { items: Entry[]; featured
         const detail = e.hackathon ? eventLine(e) || "Hackathon" : e.tech.slice(0, 2).join(" · ");
         return (
           <li key={e.id}>
-            <Link href={e.href} className={`mt${e.hackathon ? " hk" : ""}${e.repo === featured ? " on" : ""}`} aria-label={`${e.repo}: ${e.oneLine}`}>
+            <Link href={e.href} className={`mt${e.hackathon ? " hk" : ""}${e.repo === featured ? " on" : ""}`} aria-label={`${e.name}: ${e.oneLine}`}>
               <span className="bez">
                 <Thumb e={e} />
                 <span className="cap">
-                  <b>{e.repo}</b>
+                  <b>{e.name}</b>
                   <i>{detail}{e.video ? " · demo" : ""}</i>
                 </span>
               </span>

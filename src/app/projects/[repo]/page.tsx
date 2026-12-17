@@ -26,11 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!e) return {};
   const description = describe(e);
   return {
-    title: e.repo,
+    title: e.name,
     description,
     alternates: { canonical: e.href },
-    openGraph: { title: `${e.repo} · Bhakthi Salimath`, description, url: e.href, type: "article", images: [{ url: `/og/${e.repo}.png`, width: 1200, height: 630, alt: `${e.repo}: ${e.oneLine}` }] },
-    twitter: { card: "summary_large_image", title: `${e.repo} · Bhakthi Salimath`, description, images: [`/og/${e.repo}.png`] },
+    openGraph: { title: `${e.name} · Bhakthi Salimath`, description, url: e.href, type: "article", images: [{ url: `/og/${e.repo}.png`, width: 1200, height: 630, alt: `${e.name}: ${e.oneLine}` }] },
+    twitter: { card: "summary_large_image", title: `${e.name} · Bhakthi Salimath`, description, images: [`/og/${e.repo}.png`] },
   };
 }
 
@@ -72,6 +72,7 @@ export default async function ProjectPage({ params }: Props) {
 
   const sw: SwItem[] = entries.map((x) => ({
     repo: x.repo,
+    name: x.name,
     href: x.href,
     year: x.year,
     hackathon: x.hackathon,
@@ -87,7 +88,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <>
-      <Nav crumb={e.repo} />
+      <Nav crumb={e.name} />
       <main id="content" className="wrap">
         <header className="p-head">
           <div className="main">
@@ -96,7 +97,7 @@ export default async function ProjectPage({ params }: Props) {
               <span className="chip">{roleText}</span>
               <span className="chip">{e.period}</span>
             </div>
-            <h1>{e.repo}</h1>
+            <h1>{e.name}</h1>
             <p className="one">{e.oneLine}</p>
           </div>
           <aside>
@@ -122,7 +123,7 @@ export default async function ProjectPage({ params }: Props) {
 
         <section id="demo" aria-label="Demo">
           {sources.length ? (
-            <DemoPlayer sources={sources} title={e.repo} />
+            <DemoPlayer sources={sources} title={e.name} />
           ) : (
             <div className="demo nodemo">
               <span className="term">$ {e.tag}</span>
@@ -174,10 +175,10 @@ export default async function ProjectPage({ params }: Props) {
 
         <nav className="pn" aria-label="More projects">
           {newer ? (
-            <Link href={newer.href} className="prev"><span className="label">← Newer</span><b>{newer.repo}</b></Link>
+            <Link href={newer.href} className="prev"><span className="label">← Newer</span><b>{newer.name}</b></Link>
           ) : <span />}
           {older ? (
-            <Link href={older.href} className="next"><span className="label">Older →</span><b>{older.repo}</b></Link>
+            <Link href={older.href} className="next"><span className="label">Older →</span><b>{older.name}</b></Link>
           ) : <span />}
         </nav>
       </main>

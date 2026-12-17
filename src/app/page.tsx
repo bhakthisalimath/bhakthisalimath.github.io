@@ -24,9 +24,9 @@ function CardMedia({ e }: { e: Entry }) {
       <span className="media">
         <Thumb e={e} alt={e.poster?.alt ?? ""} />
         {e.video ? (
-          <AutoVideo src={e.video} poster={e.poster?.src} label={`${e.repo} demo`} />
+          <AutoVideo src={e.video} poster={e.poster?.src} label={`${e.name} demo`} />
         ) : e.youtube ? (
-          <iframe src={ytLoopSrc(e.youtube)} title={`${e.repo} demo`} loading="lazy" tabIndex={-1} aria-hidden="true" allow="autoplay; encrypted-media" />
+          <iframe src={ytLoopSrc(e.youtube)} title={`${e.name} demo`} loading="lazy" tabIndex={-1} aria-hidden="true" allow="autoplay; encrypted-media" />
         ) : null}
         {(e.video || e.youtube) && <span className="live" aria-hidden="true">● DEMO</span>}
       </span>
@@ -90,7 +90,7 @@ export default function Home() {
                       {eventLine(lead) && <span className="chip ev">{eventLine(lead)}</span>}
                       <span className="chip">{lead.period}</span>
                     </div>
-                    <h3>{lead.repo}</h3>
+                    <h3>{lead.name}</h3>
                     <p className="one">{lead.oneLine}</p>
                     {lead.myPart && (
                       <div className="mypart"><p className="label">My part</p><p>{lead.myPart}</p></div>
@@ -113,7 +113,7 @@ export default function Home() {
                       {eventLine(e) && <span className="chip ev">{eventLine(e)}</span>}
                       <span className="chip">{e.period}</span>
                     </div>
-                    <h3><Link href={e.href}>{e.repo}</Link></h3>
+                    <h3><Link href={e.href}>{e.name}</Link></h3>
                     <p className="one">{e.oneLine}</p>
                     {e.myPart && <p className="part"><span className="label">My part </span>{e.myPart}</p>}
                     <span className="more" aria-hidden="true">Open project →</span>

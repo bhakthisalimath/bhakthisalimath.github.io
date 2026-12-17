@@ -14,6 +14,7 @@ export default function ProjectsPage() {
   const items: IxItem[] = entries.map((e) => ({
     id: e.id,
     repo: e.repo,
+    name: e.name,
     href: e.href,
     year: e.year,
     hackathon: e.hackathon,
