@@ -13,9 +13,9 @@ function TileMedia({ e }: { e: Entry }) {
     <span className="media">
       <Thumb e={e} />
       {e.video ? (
-        <AutoVideo src={e.video} poster={e.poster?.src} label={`${e.repo} demo`} />
+        <AutoVideo src={e.video} poster={e.poster?.src} label={`${e.name} demo`} />
       ) : e.youtube ? (
-        <iframe src={ytLoopSrc(e.youtube)} title={`${e.repo} demo`} loading="lazy" tabIndex={-1} aria-hidden="true" allow="autoplay; encrypted-media" />
+        <iframe src={ytLoopSrc(e.youtube)} title={`${e.name} demo`} loading="lazy" tabIndex={-1} aria-hidden="true" allow="autoplay; encrypted-media" />
       ) : null}
       {(e.video || e.youtube) && <span className="live" aria-hidden="true">● DEMO</span>}
     </span>
@@ -30,7 +30,7 @@ function Tile({ e, whole }: { e: Entry; whole: boolean }) {
         <TileMedia e={e} />
         <span className="tcap">
           {ev && <span className="chip ev">{ev}</span>}
-          <b>{e.repo}</b>
+          <b>{e.name}</b>
           <span className="one">{e.oneLine}</span>
           <span className="go">Open project →</span>
         </span>
@@ -41,7 +41,7 @@ function Tile({ e, whole }: { e: Entry; whole: boolean }) {
     return (
       <Link href={e.href} className="tile hk full">
         <TileMedia e={e} />
-        <span className="tcap"><b>{e.repo}</b><small>{ev || "Hackathon"}</small></span>
+        <span className="tcap"><b>{e.name}</b><small>{ev || "Hackathon"}</small></span>
       </Link>
     );
   }
@@ -49,14 +49,14 @@ function Tile({ e, whole }: { e: Entry; whole: boolean }) {
     return (
       <Link href={e.href} className="tile side">
         <TileMedia e={e} />
-        <span className="tcap"><b>{e.repo}</b><small>{e.tech.slice(0, 2).join(" · ")}</small></span>
+        <span className="tcap"><b>{e.name}</b><small>{e.tech.slice(0, 2).join(" · ")}</small></span>
       </Link>
     );
   }
   return (
     <Link href={e.href} className="tile txt">
       <span className="ico" aria-hidden="true">$ {e.tag}</span>
-      <span><b>{e.repo}</b><small>{e.tech.slice(0, 2).join(" · ")}</small></span>
+      <span><b>{e.name}</b><small>{e.tech.slice(0, 2).join(" · ")}</small></span>
     </Link>
   );
 }

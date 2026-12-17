@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-export type IxItem = { id: string; repo: string; href: string; year: number; hackathon: boolean; event: string; oneLine: string; tech: string[]; img?: string; contain?: boolean; tag: string };
+export type IxItem = { id: string; repo: string; name: string; href: string; year: number; hackathon: boolean; event: string; oneLine: string; tech: string[]; img?: string; contain?: boolean; tag: string };
 
 /** Searchable list of every project. Also forwards old links like /projects?selected=<old-id>. */
 export default function ProjectIndex({ items, aliases }: { items: IxItem[]; aliases: Record<string, string> }) {
@@ -22,7 +22,7 @@ export default function ProjectIndex({ items, aliases }: { items: IxItem[]; alia
     if (f === "hk" && !x.hackathon) return false;
     if (/^\d{4}$/.test(f) && x.year !== Number(f)) return false;
     if (!t) return true;
-    return [x.repo, x.event, x.oneLine, ...x.tech].join(" ").toLowerCase().includes(t);
+    return [x.name, x.repo, x.event, x.oneLine, ...x.tech].join(" ").toLowerCase().includes(t);
   });
 
   const filters = [["all", "All"], ["hk", "Hackathons"], ...years.map((y) => [String(y), String(y)])];
@@ -52,7 +52,7 @@ export default function ProjectIndex({ items, aliases }: { items: IxItem[]; alia
                     <span className="term">$ {x.tag}</span>
                   )}
                 </span>
-                <span><b>{x.repo}</b>{x.event && <span className="ev">{x.event}</span>}</span>
+                <span><b>{x.name}</b>{x.event && <span className="ev">{x.event}</span>}</span>
                 <span className="one">{x.oneLine}</span>
                 <span className="yr2">{x.year} · {x.tech.slice(0, 2).join(", ")}</span>
               </Link>

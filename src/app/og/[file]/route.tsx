@@ -63,5 +63,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ file: s
   }
   const e = findEntry(repo)!;
   const poster = e.poster && e.poster.position !== "contain" ? e.poster.src : undefined;
-  return card(e.repo, eventOf(e) || e.period, e.oneLine, poster, e.hackathon);
+  return card(e.name, eventOf(e) || e.period, e.oneLine, poster, e.hackathon);
 }
