@@ -2,7 +2,7 @@
 
 A modern, responsive personal portfolio and project showcase built with **Next.js**, **React**, and **TypeScript**. Designed to present my background, education, and technical projects to recruiters and hiring managers as part of graduate-role applications.
 
-**Live site:** [bhakthisalimath.github.io](https://bhakthisalimath.github.io) *(or your custom domain once configured)*
+**Live site:** [bhakthisalimath.github.io](https://bhakthisalimath.github.io). Every project has its own page at `/projects/<repo-name>/`, for example [/projects/Spayce/](https://bhakthisalimath.github.io/projects/Spayce/).
 
 ---
 
