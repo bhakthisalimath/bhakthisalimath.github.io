@@ -35,12 +35,19 @@ type Extra = {
   shots?: Media[];
   photos?: Media[];
   linkedin?: { label: string; href: string }[];
+  /** A real run of the program, shown as a terminal on the project page when there's no video. */
+  terminal?: Terminal;
 };
+
+/** Lines starting with "$ " or "> " are what was typed; the rest is the program's output. */
+export type Terminal = { caption: string; text: string };
 
 const P = (id: string, file: string) => `/media/${id}/${file}`;
 
 const EXTRA: Record<string, Extra> = {
   spayce: {
+    myPart: "I started the codebase and built the first working version in Streamlit: video and livestream input, people tracking, zones and risk scores. After the event I added P2PNet head counting with a rule-based risk forecast.",
+    learned: "Counting people accurately wasn't enough. The useful part was turning the counts into a forecast and a clear action for staff.",
     oneLine: "Reads crowd video, counts people by zone and warns staff before an exit jams.",
     event: "FoundersHack Sydney 2026",
     video: P("spayce", "demo.mp4"),
@@ -58,6 +65,8 @@ const EXTRA: Record<string, Extra> = {
     ],
   },
   "clueless-wardrobe": {
+    myPart: "I wrote the back end: an Express outfit API that builds outfits from your own closet, works with or without weather data, and tags uploaded clothing photos.",
+    learned: "Keep secrets out of the code from the first commit. A Firebase key slipped into the repo and had to be moved to environment variables.",
     oneLine: "Suggests an outfit from your own closet and today’s weather.",
     event: "SYNCS Hack 2025",
     poster: { src: P("clueless-wardrobe", "image1.jpeg"), alt: "Clueless wordmark", position: "contain" },
@@ -71,6 +80,8 @@ const EXTRA: Record<string, Extra> = {
     ],
   },
   bitesavr: {
+    myPart: "I wrote the PDF parser that reads Coles catalogues and receipts and loads their prices into the comparison database.",
+    learned: "Real supermarket PDFs are messy. Dates and prices needed several parsing fixes before the price comparisons could be trusted.",
     oneLine: "Finds the cheapest grocery basket across Aldi, Coles and Woolworths.",
     event: "WiT LaunchPad",
     award: "2nd place",
@@ -85,6 +96,7 @@ const EXTRA: Record<string, Extra> = {
     ],
   },
   "bytelove-syncs": {
+    myPart: "I built SwiftUI screens, designed the logo and colour palette, and pitched the app at SYNCS Hack 2024.",
     oneLine: "An iOS app that matches CS students on shared quirks.",
     event: "SYNCS Hack 2024",
     learned: "Learned Swift and SwiftUI largely from scratch inside the 24-hour clock, testing every screen in the iPhone simulator.",
@@ -130,12 +142,78 @@ const EXTRA: Record<string, Extra> = {
       { src: P("minesweeper-processing", "shot3.jpg"), alt: "Board exploding after a mine", caption: "Hit a mine and the board explodes." },
     ],
   },
+  "heuristic-search-engine": {
+    terminal: {
+      caption: "example1.txt: start 000, goal 111, forbidden 110 and 101. Line 1 is the path found; line 2 is the order nodes were expanded.",
+      text: `$ cat example1.txt
+000
+111
+110,101
+$ python3 broken_printer.py B example1.txt
+000,010,011,111
+000,100,010,001,011,111
+$ python3 broken_printer.py G example1.txt
+000,010,011,111
+000,100,010,011,111
+$ python3 broken_printer.py A example1.txt
+000,010,011,111
+000,100,010,001,011,111`,
+    },
+  },
+  "stdchip-simulator": {
+    terminal: {
+      caption: "The included sample program sets register 0 to 42, prints it and exits. The assembler writes program.bin; the emulator runs it.",
+      text: `$ cat program.asm
+// Sample StdChip program: sets a value, prints it, then exits
+:main:
+SET 0 42
+PUT 0 N d
+EXIT 0
+$ python3 assembler.py program.asm program.bin
+$ python3 emulator.py program.bin
+42`,
+    },
+  },
+  "bit-state-manager": {
+    terminal: {
+      caption: "Start from 01010, check a string, mark bit 2 (counted from the right) as naughty, then check again.",
+      text: `$ java BitManager
+Welcome to Bitlandia!
+Initial bit configuration: 01010
+Please enter a command (check <string>, change <index> <state>, or exit):
+> check 00100
+No Naughty Bits Found
+> change 2 naughty
+Bit at index 2 marked as Naughty
+> check 00100
+Contains Naughty Bits
+> exit
+Exiting program. Goodbye!`,
+    },
+  },
 };
 
 /** Builds planned for 2027. Replace these with real names, one line each and the expected month. */
-export const UPCOMING: { title: string; note: string }[] = [
-  { title: "In progress", note: "Details coming soon" },
-  { title: "In progress", note: "Details coming soon" },
+export type Upcoming = { title: string; note: string; event?: string; when?: string };
+export const UPCOMING: Upcoming[] = [
+  {
+    title: "Derm & Data",
+    event: "L'Oréal Brandstorm 2027",
+    note: "A team entry for this year's challenge: AI for skin health and beauty.",
+    when: "Early 2027",
+  },
+  {
+    title: "Seal",
+    event: "Startup",
+    note: "Sea, Land, Air: an AI holiday planner that finds good deals and builds an itinerary around flights you've already booked.",
+    when: "2027",
+  },
+  {
+    title: "Name to come",
+    event: "Apple Swift Student Challenge 2027",
+    note: "A solo Swift app that can be experienced in three minutes.",
+    when: "Feb 2027",
+  },
 ];
 export const UPCOMING_YEAR = 2027;
 
@@ -169,6 +247,7 @@ export type Entry = {
   shots: Media[];
   photos: Media[];
   tag: string;
+  terminal?: Terminal;
 };
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -228,6 +307,7 @@ function build(p: Project): Entry {
     learnedTech: x.learnedTech ?? [],
     myPart: x.myPart,
     learned: x.learned,
+    terminal: x.terminal,
     github: p.link ?? `https://github.com/bhakthisalimath/${repo}`,
     eventLink: eventLink(p),
     linkedin: x.linkedin ?? [],

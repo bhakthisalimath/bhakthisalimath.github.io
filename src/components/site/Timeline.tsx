@@ -73,7 +73,7 @@ export default function Timeline({
   total,
 }: {
   years: Year[];
-  upcoming: { title: string; note: string }[];
+  upcoming: { title: string; note: string; event?: string; when?: string }[];
   upcomingYear: number;
   currentYear: number;
   total: number;
@@ -137,7 +137,11 @@ export default function Timeline({
               <div className="yh"><h3 className="fut">{upcomingYear}</h3><span className="pill dash">UPCOMING</span><span>{upcoming.length} in progress</span></div>
               <div className="ygrid" style={{ gridTemplateRows: `repeat(${upcoming.length}, minmax(0, 1fr))` }}>
                 {upcoming.map((u, i) => (
-                  <div key={i} className="soon"><b>{u.title}</b><small>{u.note}</small></div>
+                  <div key={i} className="soon">
+                    {u.event && <span className="ev">{u.event}{u.when ? ` · ${u.when}` : ""}</span>}
+                    <b>{u.title}</b>
+                    <small>{u.note}</small>
+                  </div>
                 ))}
               </div>
             </div>

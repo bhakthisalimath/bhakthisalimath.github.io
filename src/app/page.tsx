@@ -65,9 +65,10 @@ export default function Home() {
 
         <section aria-label="Quick facts" className="wrap">
           <div className="facts">
+            <div><p className="label">Looking for</p><p>SWE internship or graduate role</p></div>
             <div><p className="label">Studying</p><p>BAdvComp (CS), University of Sydney</p></div>
             <div><p className="label">Graduating</p><p>Nov 2027</p></div>
-            <div><p className="label">Based in</p><p>Sydney, Australia</p></div>
+            <div><p className="label">Based in</p><p>Sydney, Australia · full work rights</p></div>
             <div><p className="label">Hackathons</p><p>{hackathons.length} builds{awards.length ? ` · ${awards.join(", ")}` : ""}</p></div>
             <div><p className="label">Also</p><p>GDSC × ENGO challenge, 1st place</p></div>
             <div style={{ flexDirection: "row", gap: 10 }}>
