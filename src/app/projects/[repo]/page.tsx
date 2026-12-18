@@ -124,6 +124,16 @@ export default async function ProjectPage({ params }: Props) {
         <section id="demo" aria-label="Demo">
           {sources.length ? (
             <DemoPlayer sources={sources} title={e.name} />
+          ) : e.terminal ? (
+            <figure className="tty">
+              <div className="tty-bar" aria-hidden="true"><i /><i /><i /><span>{e.repo}</span></div>
+              <pre aria-label={`A run of ${e.name} in the terminal`}>
+                {e.terminal.text.split("\n").map((l, k) => (
+                  <span key={k} className={/^[$>] /.test(l) ? "in" : undefined}>{l}{"\n"}</span>
+                ))}
+              </pre>
+              <figcaption>{e.terminal.caption} <a href={e.github} rel="noopener">Run it yourself: code on GitHub ↗</a></figcaption>
+            </figure>
           ) : (
             <div className="demo nodemo">
               <span className="term">$ {e.tag}</span>
